@@ -1,0 +1,6 @@
+module Simple where
+
+rel SimpleRel: String, Int
+rule: |- SimpleRel "start" 0
+
+query facts: SimpleRel - -

@@ -1,0 +1,23 @@
+module Graph where
+
+rel Edge: String, String, Dist
+rel DistTo : String, Dist
+
+lat Dist where
+    type = Int
+    leq = (>=)
+    join = min
+    meet = max
+
+rule self:
+    |- DistTo "a" 0
+
+rule addDist:
+    Edge a b d, DistTo a d'
+    |- DistTo b (d+d')
+
+priority:
+    (d1 + d1') > (d2 + d2') |- addDist {d = d1, d' = d1'} < addDist {d = d2, d' = d2'}
+
+query allPaths: DistTo - -
+query distTo: DistTo + -

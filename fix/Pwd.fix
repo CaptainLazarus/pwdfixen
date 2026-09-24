@@ -1,0 +1,61 @@
+module Pwd where
+
+import GHC.Generics
+import Data.Hashable
+
+```hs
+a = 'a'
+b = 'b'
+
+data Node = BaseNode String
+    | DerivativeNode Char Node
+    | AltNode Node Node
+    | CatNode Node Node
+    | EmptyNode
+    deriving (Eq, Show, Generic)
+instance Hashable Node
+
+data Tree = EpsTree Node
+    | TokenTree Node Char
+    | AltTreeL Node Tree
+    | AltTreeR Node Tree
+    | CatTree Node Tree Tree
+    deriving (Eq, Show, Generic)
+instance Hashable Tree
+
+```
+
+rel Alt: Node, Node, Node
+rel Cat: Node, Node, Node
+rel Eps: Node
+rel Ch: Node, Char
+
+--- Nullability
+rel Nullable: Node
+
+rule nEps: Eps n |- Nullable n
+rule nAltL: Alt n left _, Nullable left |- Nullable n
+rule nAltR: Alt n _ right, Nullable right |- Nullable n
+
+rule nCat: Cat n left right, Nullable left, Nullable right |- Nullable n
+
+query ns: Nullable -
+
+--- Tree Stuff
+rel NullParse: Node, Tree
+
+rule nullTree: Eps e |- NullParse e (EpsTree e)
+rule nullAltParseL: Alt n l _, NullParse l tree |- NullParse n (AltTreeL n tree)
+rule nullAltParseR: Alt n _ r, NullParse r tree |- NullParse n (AltTreeR n tree)
+rule nullCatParser: Cat n l r, NullParse l ltree, NullParse r rtree |- NullParse n (CatTree n ltree rtree)
+
+query nullParses: NullParse + -
+
+
+rel ParserAt: Int, Node
+
+rel Token: Int, Char
+query tokens: Token - -
+
+rule initialParser:
+    |- ParserAt 0 (BaseNode "L")

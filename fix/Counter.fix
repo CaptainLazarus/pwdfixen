@@ -1,0 +1,6 @@
+module Counter where
+
+rel Counter: String, Int
+rule: |- Counter "Start" 0
+
+query counters: Counter - -

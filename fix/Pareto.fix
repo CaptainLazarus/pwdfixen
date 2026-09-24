@@ -1,0 +1,17 @@
+module Pareto where
+
+```hs
+costMlbs x y = [max x y]
+```
+
+rel CostTo : String, Cost, Cost
+rel Edge : String, String, Cost, Cost
+
+partial ord Cost where
+    type = Int
+    leq = (>=)
+    mlbs = costMlbs
+
+rule addCost: CostTo a time price, Edge a b time' price' |- CostTo b (time + time') (price + price')
+
+query allCosts: CostTo - - -
