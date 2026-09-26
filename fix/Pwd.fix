@@ -8,24 +8,32 @@ a = 'a'
 
 data Node = BaseNode String
     | EpsNode
+    | CharNode Char
     deriving (Eq, Show, Generic)
 instance Hashable Node
 
-data Tree = TokenTree Node
-    | EpsTree
+data Tree = TokenTree Node Node
+    | EpsTree Node
+    | EmptyTree
     deriving (Eq, Show, Generic)
 instance Hashable Tree
 ```
 
 rel Ch: Node, Char
 rel Token: Int, Char
-rel ParserAt: Int, Node
+rel ParserAt: Int, Node, Tree
 rel Derivative: Char, Node, Node
 rel End: Int
-rel Accepted: Int
+rel Accepted: Int, Tree
+rel Nullable: Node, Tree
 
-rule charDerivative : Ch n c|- Derivative c n EpsNode
-rule parserStep : Token i c, ParserAt i n, Derivative c n n' |- ParserAt (i+1) n'
-rule accept: End i, ParserAt i EpsNode |- Accepted i
+rule charDerivative : Ch n c |- Derivative c n EpsNode
+rule parserStepChar : 
+    Token i c,
+    ParserAt i n EmptyTree,
+    Derivative c n n'
+    |- ParserAt (i+1) n' (TokenTree n (CharNode c))
+rule accept: End i, ParserAt i EpsNode t |- Accepted i t
+rule acceptEmpty: End i, ParserAt i n EmptyTree, Nullable n t |- Accepted i t
 
-query as: Accepted -
+query as: Accepted - -
