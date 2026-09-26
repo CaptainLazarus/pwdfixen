@@ -6,13 +6,11 @@ main :: IO ()
 main = do
     let solved_database = 
             solve
-                [ 
-                    Alt (BaseNode "L") (BaseNode "LT") (BaseNode "E")
-                    ,Cat (BaseNode "LT") (BaseNode "L") (BaseNode "T")
-                    ,Alt (BaseNode "T") (BaseNode "A") (BaseNode "B")
-                    ,Ch (BaseNode "A") a
-                    ,Ch (BaseNode "B") b
-                    ,Eps (BaseNode "E")
+                [
+                    Token 0 a,
+                    Ch (BaseNode "L") a,
+                    ParserAt 0 (BaseNode "L"),
+                    End 1
                 ]
 
-    print (ns (BaseNode "L") solved_database)
+    print (as solved_database)
