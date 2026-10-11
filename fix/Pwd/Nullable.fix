@@ -1,0 +1,16 @@
+module Pwd.Nullable where
+
+rule:
+    Eps n |- Nullable n
+
+rule:
+    Alt p l r, Nullable l
+    |- Nullable p
+
+rule:
+    Alt p l r, Nullable r
+    |- Nullable p
+
+rule:
+    Cat p l r, Nullable l, Nullable r
+    |- Nullable p

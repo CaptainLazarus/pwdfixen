@@ -4,36 +4,36 @@ import GHC.Generics
 import Data.Hashable
 
 ```hs
-a = 'a'
 
-data Node = BaseNode String
+data Node = Node String
+    | Derived Node Char
+    | LeftBranch Node
     | EpsNode
-    | CharNode Char
-    deriving (Eq, Show, Generic)
+    deriving (Show, Eq, Generic)
 instance Hashable Node
-
-data Tree = TokenTree Node Node
-    | EpsTree Node
-    | EmptyTree
-    deriving (Eq, Show, Generic)
-instance Hashable Tree
 ```
 
 rel Ch: Node, Char
+rel Cat: Node, Node, Node
+rel Alt : Node, Node, Node
+rel Eps : Node
+rel Empty: Node
+
 rel Token: Int, Char
-rel ParserAt: Int, Node, Tree
+rel ParserAt: Int, Node
+rel DeriveAt: Int, Char, Node
 rel Derivative: Char, Node, Node
+
 rel End: Int
-rel Accepted: Int, Tree
-rel Nullable: Node, Tree
+rel Accepted: Int
 
-rule charDerivative : Ch n c |- Derivative c n EpsNode
-rule parserStepChar : 
-    Token i c,
-    ParserAt i n EmptyTree,
-    Derivative c n n'
-    |- ParserAt (i+1) n' (TokenTree n (CharNode c))
-rule accept: End i, ParserAt i EpsNode t |- Accepted i t
-rule acceptEmpty: End i, ParserAt i n EmptyTree, Nullable n t |- Accepted i t
+rule accept:
+    End i, ParserAt i p, Nullable p
+    |- Accepted i
 
-query as: Accepted - -
+rel Nullable: Node
+
+include "Pwd/Nullable"
+include "Pwd/Derivative"
+
+query accepted: Accepted -

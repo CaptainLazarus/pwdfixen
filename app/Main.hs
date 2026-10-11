@@ -4,14 +4,23 @@ import Pwd
 
 main :: IO ()
 main = do
-    let solved_database = 
+    let s = Node "S"
+        sa = Node "SA"
+        a = Node "A"
+        empty = Node "Empty"
+
+        solvedDatabase =
             solve
-                [
-                    Token 0 a,
-                    End 1,
-                    Ch (BaseNode "L") a,
-                    Nullable (BaseNode "L") (EpsTree (BaseNode "L")),
-                    ParserAt 0 (BaseNode "L") (EmptyTree)
+                [ Alt s sa EpsNode
+                , Cat sa s a
+                , Ch a 'a'
+                , Eps EpsNode
+                , Empty empty
+                , ParserAt 0 s
+                , Token 0 'a'
+                , Token 1 'a'
+                , Token 2 'a'
+                , End 3
                 ]
 
-    print (as solved_database)
+    print (accepted solvedDatabase)
