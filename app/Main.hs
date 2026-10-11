@@ -4,47 +4,26 @@ import Pwd
 
 main :: IO ()
 main = do
-    let expr = Node "Expr"
-        exprAdd = Node "ExprAdd"
-        plusTerm = Node "PlusTerm"
-        term = Node "Term"
-        termMul = Node "TermMul"
-        starFactor = Node "StarFactor"
-        factor = Node "Factor"
-        parenExpr = Node "ParenExpr"
-        exprClose = Node "ExprClose"
-        plus = Node "Plus"
-        star = Node "Star"
-        open = Node "Open"
-        close = Node "Close"
+    let s = Node "S"
+        ss = Node "SS"
         atom = Node "Atom"
 
-        input = "n+n*n"
+        input = "aaa"
 
         grammar =
-            [ Alt expr exprAdd term
-            , Cat exprAdd expr plusTerm
-            , Cat plusTerm plus term
-            , Alt term termMul factor
-            , Cat termMul term starFactor
-            , Cat starFactor star factor
-            , Alt factor parenExpr atom
-            , Cat parenExpr open exprClose
-            , Cat exprClose expr close
-            , Ch plus '+'
-            , Ch star '*'
-            , Ch open '('
-            , Ch close ')'
-            , Ch atom 'n'
+            [ Alt s ss atom
+            , Cat ss s s
+            , Ch atom 'a'
             , Eps EpsNode
             ]
 
         solvedDatabase =
             solve
                 ( grammar
-                    ++ [ParserAt 0 expr]
+                    ++ [ParserAt 0 s]
                     ++ [Token i c | (i, c) <- zip [0 ..] input]
                     ++ [End (length input)]
                 )
 
     print (accepted solvedDatabase)
+    print (parsed solvedDatabase)

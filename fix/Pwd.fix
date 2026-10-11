@@ -4,13 +4,20 @@ import GHC.Generics
 import Data.Hashable
 include "Pwd/Nullable"
 include "Pwd/Derivative"
+include "Pwd/Tree"
 
 ```hs
 data Node = Node String
     | EpsNode
     | Derived Node Char
+    | NullOf Node
     deriving (Show, Eq, Generic)
 instance Hashable Node
+
+data Tree = Leaf Char
+    | Pair Tree Tree
+    deriving (Show, Eq, Generic)
+instance Hashable Tree
 ```
 
 rel Ch: Node, Char

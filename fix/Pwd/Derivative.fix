@@ -8,10 +8,6 @@ rule:
     |- DeriveAt i c p
 
 rule:
-    DeriveAt i c p, Ch p c, Eps e
-    |- Derivative c p e
-
-rule:
     DeriveAt i c p, Alt p l _
     |- DeriveAt i c l
 
@@ -42,10 +38,6 @@ rule:
 rule:
     DeriveAt i c p, Cat p l r, Nullable l
     |- DeriveAt i c r
-
-rule:
-    DeriveAt i c p, Cat p l r, Derivative c r r', Nullable l
-    |- Derivative c p r'
 
 rule:
     ParserAt i p,

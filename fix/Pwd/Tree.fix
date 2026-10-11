@@ -1,0 +1,51 @@
+module Pwd.Tree where
+
+rel EpsTree: Node, Tree
+rel NullParse: Node, Tree
+rel Parsed: Int, Tree
+
+rule:
+    DeriveAt i c p, Ch p c
+    |- Derivative c p (Derived p c)
+
+rule:
+    DeriveAt i c p, Ch p c
+    |- EpsTree (Derived p c) (Leaf c)
+
+rule:
+    EpsTree p _
+    |- Nullable p
+
+rule:
+    EpsTree p t
+    |- NullParse p t
+
+rule:
+    Alt p l _, NullParse l t
+    |- NullParse p t
+
+rule:
+    Alt p _ r, NullParse r t
+    |- NullParse p t
+
+rule:
+    Cat p l r, NullParse l lt, NullParse r rt
+    |- NullParse p (Pair lt rt)
+
+rule:
+    DeriveAt i c p, Cat p l _, NullParse l t
+    |- EpsTree (NullOf l) t
+
+rule:
+    DeriveAt i c p, Cat p l r, Derivative c r r', Nullable l
+    |- Derivative c p (Derived p c)
+
+rule:
+    DeriveAt i c p, Cat p l r, Derivative c r r', Nullable l
+    |- Cat (Derived p c) (NullOf l) r'
+
+rule:
+    End i, ParserAt i p, NullParse p t
+    |- Parsed i t
+
+query parsed: Parsed - -
