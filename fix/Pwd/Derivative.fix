@@ -1,49 +1,55 @@
 module Pwd.Derivative where
 
-rule requestParserDerivative:
-    ParserAt i p, Token i c
+rel DeriveAt: Int, Char, Node
+rel Derivative: Char, Node, Node
+
+rule:
+    Token i c, ParserAt i p
     |- DeriveAt i c p
 
-rule parserStepChar:
-    ParserAt i p, Token i c, Derivative c p p'
-    |- ParserAt (i+1) p'
+rule:
+    DeriveAt i c p, Ch p c, Eps e
+    |- Derivative c p e
 
-rule deriveCharMatch:
-    DeriveAt i c p, Ch p c, Eps p'
-    |- Derivative c p p'
-
-rule requestAltLeft:
+rule:
     DeriveAt i c p, Alt p l _
     |- DeriveAt i c l
 
-rule requestAltRight:
-    DeriveAt i c p, Alt p _ r
-    |- DeriveAt i c r
-
-rule deriveAltLeft:
+rule:
     DeriveAt i c p, Alt p l _, Derivative c l l'
     |- Derivative c p l'
 
-rule deriveAltRight:
+rule:
+    DeriveAt i c p, Alt p _ r
+    |- DeriveAt i c r
+
+rule:
     DeriveAt i c p, Alt p _ r, Derivative c r r'
     |- Derivative c p r'
 
-rule requestCatLeft:
+rule:
     DeriveAt i c p, Cat p l r
     |- DeriveAt i c l
 
-rule requestCatNullableRight:
+rule:
+    DeriveAt i c p, Cat p l r, Derivative c l l'
+    |- Derivative c p (Derived p c)
+
+rule:
+    DeriveAt i c p, Cat p l r, Derivative c l l'
+    |- Cat (Derived p c) l' r
+
+rule:
     DeriveAt i c p, Cat p l r, Nullable l
     |- DeriveAt i c r
 
-rule deriveCatLeftResult:
-    DeriveAt i c p, Cat p l r, Derivative c l l'
-    |- Derivative c p (LeftBranch (Derived p c))
-
-rule deriveCatLeftShape:
-    DeriveAt i c p, Cat p l r, Derivative c l l'
-    |- Cat (LeftBranch (Derived p c)) l' r
-
-rule deriveCatNullableRight:
-    DeriveAt i c p, Cat p l r, Nullable l, Derivative c r r'
+rule:
+    DeriveAt i c p, Cat p l r, Derivative c r r', Nullable l
     |- Derivative c p r'
+
+rule:
+    ParserAt i p,
+    Token i c,
+    Derivative c p p'
+    |- ParserAt (i+1) p'
+

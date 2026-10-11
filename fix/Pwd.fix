@@ -2,13 +2,13 @@ module Pwd where
 
 import GHC.Generics
 import Data.Hashable
+include "Pwd/Nullable"
+include "Pwd/Derivative"
 
 ```hs
-
 data Node = Node String
-    | Derived Node Char
-    | LeftBranch Node
     | EpsNode
+    | Derived Node Char
     deriving (Show, Eq, Generic)
 instance Hashable Node
 ```
@@ -21,8 +21,6 @@ rel Empty: Node
 
 rel Token: Int, Char
 rel ParserAt: Int, Node
-rel DeriveAt: Int, Char, Node
-rel Derivative: Char, Node, Node
 
 rel End: Int
 rel Accepted: Int
@@ -32,8 +30,5 @@ rule accept:
     |- Accepted i
 
 rel Nullable: Node
-
-include "Pwd/Nullable"
-include "Pwd/Derivative"
 
 query accepted: Accepted -

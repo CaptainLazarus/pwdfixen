@@ -16,9 +16,8 @@ import Data.Hashable
 
 ----- USER CODE START -----
 data Node = Node String
-    | Derived Node Char
-    | LeftBranch Node
     | EpsNode
+    | Derived Node Char
     deriving (Show, Eq, Generic)
 instance Hashable Node
 ----- USER CODE END -----
@@ -210,42 +209,42 @@ mergeContour f@(Token _ _) _ = [f]
 
 data RuleInstance = Init Fact
                     | RuleAccept Int Node
-                    | UnnamedRule163 Node
-                    | UnnamedRule176 Node Node Node
-                    | UnnamedRule189 Node Node Node
-                    | UnnamedRule205 Node Node Node
-                    | RuleRequestParserDerivative Char Int Node
-                    | RuleParserStepChar Char Int Node Node
-                    | RuleDeriveCharMatch Char Int Node Node
-                    | RuleRequestAltLeft Char Int Node Node
-                    | RuleRequestAltRight Char Int Node Node
-                    | RuleDeriveAltLeft Char Int Node Node Node
-                    | RuleDeriveAltRight Char Int Node Node Node
-                    | RuleRequestCatLeft Char Int Node Node Node
-                    | RuleRequestCatNullableRight Char Int Node Node Node
-                    | RuleDeriveCatLeftResult Char Int Node Node Node Node
-                    | RuleDeriveCatLeftShape Char Int Node Node Node Node
-                    | RuleDeriveCatNullableRight Char Int Node Node Node Node deriving (Show)
+                    | UnnamedRule135 Node
+                    | UnnamedRule148 Node Node Node
+                    | UnnamedRule161 Node Node Node
+                    | UnnamedRule177 Node Node Node
+                    | UnnamedRule226 Char Int Node
+                    | UnnamedRule247 Char Node Int Node
+                    | UnnamedRule266 Char Int Node Node
+                    | UnnamedRule290 Char Int Node Node Node
+                    | UnnamedRule309 Char Int Node Node
+                    | UnnamedRule333 Char Int Node Node Node
+                    | UnnamedRule352 Char Int Node Node Node
+                    | UnnamedRule390 Char Int Node Node Node Node
+                    | UnnamedRule428 Char Int Node Node Node Node
+                    | UnnamedRule450 Char Int Node Node Node
+                    | UnnamedRule477 Char Int Node Node Node Node
+                    | UnnamedRule502 Char Int Node Node deriving (Show)
 
 evaluate :: RuleInstance -> [Fact]
 evaluate (Init f) = [f]
 evaluate (RuleAccept i p) = [Accepted i]
-evaluate (UnnamedRule163 n) = [Nullable n]
-evaluate (UnnamedRule176 l p r) = [Nullable p]
-evaluate (UnnamedRule189 l p r) = [Nullable p]
-evaluate (UnnamedRule205 l p r) = [Nullable p]
-evaluate (RuleRequestParserDerivative c i p) = [DeriveAt i c p]
-evaluate (RuleParserStepChar c i p p') = [ParserAt ((+) i 1) p']
-evaluate (RuleDeriveCharMatch c i p p') = [Derivative c p p']
-evaluate (RuleRequestAltLeft c i l p) = [DeriveAt i c l]
-evaluate (RuleRequestAltRight c i p r) = [DeriveAt i c r]
-evaluate (RuleDeriveAltLeft c i l l' p) = [Derivative c p l']
-evaluate (RuleDeriveAltRight c i p r r') = [Derivative c p r']
-evaluate (RuleRequestCatLeft c i l p r) = [DeriveAt i c l]
-evaluate (RuleRequestCatNullableRight c i l p r) = [DeriveAt i c r]
-evaluate (RuleDeriveCatLeftResult c i l l' p r) = [Derivative c p (LeftBranch (Derived p c))]
-evaluate (RuleDeriveCatLeftShape c i l l' p r) = [Cat (LeftBranch (Derived p c)) l' r]
-evaluate (RuleDeriveCatNullableRight c i l p r r') = [Derivative c p r']
+evaluate (UnnamedRule135 n) = [Nullable n]
+evaluate (UnnamedRule148 l p r) = [Nullable p]
+evaluate (UnnamedRule161 l p r) = [Nullable p]
+evaluate (UnnamedRule177 l p r) = [Nullable p]
+evaluate (UnnamedRule226 c i p) = [DeriveAt i c p]
+evaluate (UnnamedRule247 c e i p) = [Derivative c p e]
+evaluate (UnnamedRule266 c i l p) = [DeriveAt i c l]
+evaluate (UnnamedRule290 c i l l' p) = [Derivative c p l']
+evaluate (UnnamedRule309 c i p r) = [DeriveAt i c r]
+evaluate (UnnamedRule333 c i p r r') = [Derivative c p r']
+evaluate (UnnamedRule352 c i l p r) = [DeriveAt i c l]
+evaluate (UnnamedRule390 c i l l' p r) = [Derivative c p (Derived p c)]
+evaluate (UnnamedRule428 c i l l' p r) = [Cat (Derived p c) l' r]
+evaluate (UnnamedRule450 c i l p r) = [DeriveAt i c r]
+evaluate (UnnamedRule477 c i l p r r') = [Derivative c p r']
+evaluate (UnnamedRule502 c i p p') = [ParserAt ((+) i 1) p']
 
 instance Eq RuleInstance where
   f == f' = not (f < f' || f' < f)
@@ -273,33 +272,33 @@ step db fact q =
             step2 <- maybeToList (HashMap.lookup _v4_0 (_factsDerivative db));
             step3 <- maybeToList (HashMap.lookup _v2_0 step2);
             _v5_0 <- HashSet.toList step3;
-            let { rule_instance = RuleDeriveAltRight _v4_0 _v3_0 _v0_0 _v2_0 _v5_0 };
+            let { rule_instance = UnnamedRule333 _v4_0 _v3_0 _v0_0 _v2_0 _v5_0 };
             return rule_instance
           }
           , do {
             step2 <- maybeToList (HashMap.lookup _v4_0 (_factsDerivative db));
             step3 <- maybeToList (HashMap.lookup _v1_0 step2);
             _v5_0 <- HashSet.toList step3;
-            let { rule_instance = RuleDeriveAltLeft _v4_0 _v3_0 _v1_0 _v5_0 _v0_0 };
+            let { rule_instance = UnnamedRule290 _v4_0 _v3_0 _v1_0 _v5_0 _v0_0 };
             return rule_instance
           }
           , do {
-            let { rule_instance = RuleRequestAltLeft _v4_0 _v3_0 _v1_0 _v0_0 };
+            let { rule_instance = UnnamedRule266 _v4_0 _v3_0 _v1_0 _v0_0 };
             return rule_instance
           }
           , do {
-            let { rule_instance = RuleRequestAltRight _v4_0 _v3_0 _v0_0 _v2_0 };
+            let { rule_instance = UnnamedRule309 _v4_0 _v3_0 _v0_0 _v2_0 };
             return rule_instance
           } ]
         }
         , do {
           guard (HashSet.member _v2_0 (_factsNullable db));
-          let { rule_instance = UnnamedRule189 _v1_0 _v0_0 _v2_0 };
+          let { rule_instance = UnnamedRule161 _v1_0 _v0_0 _v2_0 };
           return rule_instance
         }
         , do {
           guard (HashSet.member _v1_0 (_factsNullable db));
-          let { rule_instance = UnnamedRule176 _v1_0 _v0_0 _v2_0 };
+          let { rule_instance = UnnamedRule148 _v1_0 _v0_0 _v2_0 };
           return rule_instance
         } ]
       }));
@@ -313,42 +312,39 @@ step db fact q =
           _v3_0 <- HashSet.toList step1;
           concat [ do {
             step2 <- maybeToList (HashMap.lookup _v4_0 (_factsDerivative db));
+            step3 <- maybeToList (HashMap.lookup _v2_0 step2);
+            _v5_0 <- HashSet.toList step3;
+            guard (HashSet.member _v1_0 (_factsNullable db));
+            let { rule_instance = UnnamedRule477 _v4_0 _v3_0 _v1_0 _v0_0 _v2_0 _v5_0 };
+            return rule_instance
+          }
+          , do {
+            step2 <- maybeToList (HashMap.lookup _v4_0 (_factsDerivative db));
             step3 <- maybeToList (HashMap.lookup _v1_0 step2);
             _v5_0 <- HashSet.toList step3;
             concat [ do {
-              let { rule_instance = RuleDeriveCatLeftResult _v4_0 _v3_0 _v1_0 _v5_0 _v0_0 _v2_0 };
+              let { rule_instance = UnnamedRule390 _v4_0 _v3_0 _v1_0 _v5_0 _v0_0 _v2_0 };
               return rule_instance
             }
             , do {
-              let { rule_instance = RuleDeriveCatLeftShape _v4_0 _v3_0 _v1_0 _v5_0 _v0_0 _v2_0 };
+              let { rule_instance = UnnamedRule428 _v4_0 _v3_0 _v1_0 _v5_0 _v0_0 _v2_0 };
               return rule_instance
             } ]
           }
           , do {
             guard (HashSet.member _v1_0 (_factsNullable db));
-            concat [ do {
-              step2 <- maybeToList (HashMap.lookup _v4_0 (_factsDerivative db));
-              step3 <- maybeToList (HashMap.lookup _v2_0 step2);
-              _v5_0 <- HashSet.toList step3;
-              let {
-                rule_instance = RuleDeriveCatNullableRight _v4_0 _v3_0 _v1_0 _v0_0 _v2_0 _v5_0
-              };
-              return rule_instance
-            }
-            , do {
-              let { rule_instance = RuleRequestCatNullableRight _v4_0 _v3_0 _v1_0 _v0_0 _v2_0 };
-              return rule_instance
-            } ]
+            let { rule_instance = UnnamedRule450 _v4_0 _v3_0 _v1_0 _v0_0 _v2_0 };
+            return rule_instance
           }
           , do {
-            let { rule_instance = RuleRequestCatLeft _v4_0 _v3_0 _v1_0 _v0_0 _v2_0 };
+            let { rule_instance = UnnamedRule352 _v4_0 _v3_0 _v1_0 _v0_0 _v2_0 };
             return rule_instance
           } ]
         }
         , do {
           guard (HashSet.member _v1_0 (_factsNullable db));
           guard (HashSet.member _v2_0 (_factsNullable db));
-          let { rule_instance = UnnamedRule205 _v1_0 _v0_0 _v2_0 };
+          let { rule_instance = UnnamedRule177 _v1_0 _v0_0 _v2_0 };
           return rule_instance
         } ]
       }));
@@ -359,7 +355,7 @@ step db fact q =
         step1 <- maybeToList (HashMap.lookup _v0_0 step0);
         _v2_0 <- HashSet.toList step1;
         _v3_0 <- HashSet.toList (_factsEps db);
-        let { rule_instance = RuleDeriveCharMatch _v1_0 _v2_0 _v0_0 _v3_0 };
+        let { rule_instance = UnnamedRule247 _v1_0 _v3_0 _v2_0 _v0_0 };
         return rule_instance
       }));
       Derivative _t0 _t1 _t2 -> Q.union q (Q.fromList (do {
@@ -374,14 +370,14 @@ step db fact q =
             step2 <- maybeToList (HashMap.lookup _v4_0 (_factsAlt db));
             (_v5_0, step3) <- HashMap.toList step2;
             guard (HashSet.member _v1_0 step3);
-            let { rule_instance = RuleDeriveAltRight _v0_0 _v3_0 _v4_0 _v1_0 _v2_0 };
+            let { rule_instance = UnnamedRule333 _v0_0 _v3_0 _v4_0 _v1_0 _v2_0 };
             return rule_instance
           }
           , do {
             step2 <- maybeToList (HashMap.lookup _v4_0 (_factsAlt db));
             step3 <- maybeToList (HashMap.lookup _v1_0 step2);
             _v5_0 <- HashSet.toList step3;
-            let { rule_instance = RuleDeriveAltLeft _v0_0 _v3_0 _v1_0 _v2_0 _v4_0 };
+            let { rule_instance = UnnamedRule290 _v0_0 _v3_0 _v1_0 _v2_0 _v4_0 };
             return rule_instance
           }
           , do {
@@ -389,7 +385,7 @@ step db fact q =
             (_v5_0, step3) <- HashMap.toList step2;
             guard (HashSet.member _v1_0 step3);
             guard (HashSet.member _v5_0 (_factsNullable db));
-            let { rule_instance = RuleDeriveCatNullableRight _v0_0 _v3_0 _v5_0 _v4_0 _v1_0 _v2_0 };
+            let { rule_instance = UnnamedRule477 _v0_0 _v3_0 _v5_0 _v4_0 _v1_0 _v2_0 };
             return rule_instance
           }
           , do {
@@ -397,11 +393,11 @@ step db fact q =
             step3 <- maybeToList (HashMap.lookup _v1_0 step2);
             _v5_0 <- HashSet.toList step3;
             concat [ do {
-              let { rule_instance = RuleDeriveCatLeftResult _v0_0 _v3_0 _v1_0 _v2_0 _v4_0 _v5_0 };
+              let { rule_instance = UnnamedRule390 _v0_0 _v3_0 _v1_0 _v2_0 _v4_0 _v5_0 };
               return rule_instance
             }
             , do {
-              let { rule_instance = RuleDeriveCatLeftShape _v0_0 _v3_0 _v1_0 _v2_0 _v4_0 _v5_0 };
+              let { rule_instance = UnnamedRule428 _v0_0 _v3_0 _v1_0 _v2_0 _v4_0 _v5_0 };
               return rule_instance
             } ]
           } ]
@@ -411,7 +407,7 @@ step db fact q =
           guard (HashSet.member _v1_0 step0);
           step1 <- maybeToList (HashMap.lookup _v3_0 (_factsToken db));
           guard (HashSet.member _v0_0 step1);
-          let { rule_instance = RuleParserStepChar _v0_0 _v3_0 _v1_0 _v2_0 };
+          let { rule_instance = UnnamedRule502 _v0_0 _v3_0 _v1_0 _v2_0 };
           return rule_instance
         } ]
       }));
@@ -427,22 +423,22 @@ step db fact q =
             step2 <- maybeToList (HashMap.lookup _v1_0 (_factsDerivative db));
             step3 <- maybeToList (HashMap.lookup _v4_0 step2);
             _v5_0 <- HashSet.toList step3;
-            let { rule_instance = RuleDeriveAltRight _v1_0 _v0_0 _v2_0 _v4_0 _v5_0 };
+            let { rule_instance = UnnamedRule333 _v1_0 _v0_0 _v2_0 _v4_0 _v5_0 };
             return rule_instance
           }
           , do {
             step2 <- maybeToList (HashMap.lookup _v1_0 (_factsDerivative db));
             step3 <- maybeToList (HashMap.lookup _v3_0 step2);
             _v5_0 <- HashSet.toList step3;
-            let { rule_instance = RuleDeriveAltLeft _v1_0 _v0_0 _v3_0 _v5_0 _v2_0 };
+            let { rule_instance = UnnamedRule290 _v1_0 _v0_0 _v3_0 _v5_0 _v2_0 };
             return rule_instance
           }
           , do {
-            let { rule_instance = RuleRequestAltLeft _v1_0 _v0_0 _v3_0 _v2_0 };
+            let { rule_instance = UnnamedRule266 _v1_0 _v0_0 _v3_0 _v2_0 };
             return rule_instance
           }
           , do {
-            let { rule_instance = RuleRequestAltRight _v1_0 _v0_0 _v2_0 _v4_0 };
+            let { rule_instance = UnnamedRule309 _v1_0 _v0_0 _v2_0 _v4_0 };
             return rule_instance
           } ]
         }
@@ -452,35 +448,32 @@ step db fact q =
           _v4_0 <- HashSet.toList step1;
           concat [ do {
             step2 <- maybeToList (HashMap.lookup _v1_0 (_factsDerivative db));
+            step3 <- maybeToList (HashMap.lookup _v4_0 step2);
+            _v5_0 <- HashSet.toList step3;
+            guard (HashSet.member _v3_0 (_factsNullable db));
+            let { rule_instance = UnnamedRule477 _v1_0 _v0_0 _v3_0 _v2_0 _v4_0 _v5_0 };
+            return rule_instance
+          }
+          , do {
+            step2 <- maybeToList (HashMap.lookup _v1_0 (_factsDerivative db));
             step3 <- maybeToList (HashMap.lookup _v3_0 step2);
             _v5_0 <- HashSet.toList step3;
             concat [ do {
-              let { rule_instance = RuleDeriveCatLeftResult _v1_0 _v0_0 _v3_0 _v5_0 _v2_0 _v4_0 };
+              let { rule_instance = UnnamedRule390 _v1_0 _v0_0 _v3_0 _v5_0 _v2_0 _v4_0 };
               return rule_instance
             }
             , do {
-              let { rule_instance = RuleDeriveCatLeftShape _v1_0 _v0_0 _v3_0 _v5_0 _v2_0 _v4_0 };
+              let { rule_instance = UnnamedRule428 _v1_0 _v0_0 _v3_0 _v5_0 _v2_0 _v4_0 };
               return rule_instance
             } ]
           }
           , do {
             guard (HashSet.member _v3_0 (_factsNullable db));
-            concat [ do {
-              step2 <- maybeToList (HashMap.lookup _v1_0 (_factsDerivative db));
-              step3 <- maybeToList (HashMap.lookup _v4_0 step2);
-              _v5_0 <- HashSet.toList step3;
-              let {
-                rule_instance = RuleDeriveCatNullableRight _v1_0 _v0_0 _v3_0 _v2_0 _v4_0 _v5_0
-              };
-              return rule_instance
-            }
-            , do {
-              let { rule_instance = RuleRequestCatNullableRight _v1_0 _v0_0 _v3_0 _v2_0 _v4_0 };
-              return rule_instance
-            } ]
+            let { rule_instance = UnnamedRule450 _v1_0 _v0_0 _v3_0 _v2_0 _v4_0 };
+            return rule_instance
           }
           , do {
-            let { rule_instance = RuleRequestCatLeft _v1_0 _v0_0 _v3_0 _v2_0 _v4_0 };
+            let { rule_instance = UnnamedRule352 _v1_0 _v0_0 _v3_0 _v2_0 _v4_0 };
             return rule_instance
           } ]
         }
@@ -488,7 +481,7 @@ step db fact q =
           step0 <- maybeToList (HashMap.lookup _v2_0 (_factsCh db));
           guard (HashSet.member _v1_0 step0);
           _v3_0 <- HashSet.toList (_factsEps db);
-          let { rule_instance = RuleDeriveCharMatch _v1_0 _v0_0 _v2_0 _v3_0 };
+          let { rule_instance = UnnamedRule247 _v1_0 _v3_0 _v0_0 _v2_0 };
           return rule_instance
         } ]
       }));
@@ -508,10 +501,10 @@ step db fact q =
           _v1_0 <- HashSet.toList step1;
           step2 <- maybeToList (HashMap.lookup _v3_0 (_factsCh db));
           guard (HashSet.member _v2_0 step2);
-          let { rule_instance = RuleDeriveCharMatch _v2_0 _v1_0 _v3_0 _v0_0 };
+          let { rule_instance = UnnamedRule247 _v2_0 _v0_0 _v1_0 _v3_0 };
           return rule_instance
         }
-        , do { let { rule_instance = UnnamedRule163 _v0_0 }; return rule_instance } ]
+        , do { let { rule_instance = UnnamedRule135 _v0_0 }; return rule_instance } ]
       }));
       Nullable _t0 -> Q.union q (Q.fromList (do {
         let { _v0_0 = _t0 };
@@ -519,14 +512,14 @@ step db fact q =
           (_v1_0, step0) <- HashMap.toList (_factsAlt db);
           (_v2_0, step1) <- HashMap.toList step0;
           guard (HashSet.member _v0_0 step1);
-          let { rule_instance = UnnamedRule189 _v2_0 _v1_0 _v0_0 };
+          let { rule_instance = UnnamedRule161 _v2_0 _v1_0 _v0_0 };
           return rule_instance
         }
         , do {
           (_v1_0, step0) <- HashMap.toList (_factsAlt db);
           step1 <- maybeToList (HashMap.lookup _v0_0 step0);
           _v2_0 <- HashSet.toList step1;
-          let { rule_instance = UnnamedRule176 _v0_0 _v1_0 _v2_0 };
+          let { rule_instance = UnnamedRule148 _v0_0 _v1_0 _v2_0 };
           return rule_instance
         }
         , do {
@@ -534,7 +527,7 @@ step db fact q =
           (_v2_0, step1) <- HashMap.toList step0;
           guard (HashSet.member _v0_0 step1);
           guard (HashSet.member _v2_0 (_factsNullable db));
-          let { rule_instance = UnnamedRule205 _v2_0 _v1_0 _v0_0 };
+          let { rule_instance = UnnamedRule177 _v2_0 _v1_0 _v0_0 };
           return rule_instance
         }
         , do {
@@ -542,7 +535,7 @@ step db fact q =
           step1 <- maybeToList (HashMap.lookup _v0_0 step0);
           _v2_0 <- HashSet.toList step1;
           guard (HashSet.member _v2_0 (_factsNullable db));
-          let { rule_instance = UnnamedRule205 _v0_0 _v1_0 _v2_0 };
+          let { rule_instance = UnnamedRule177 _v0_0 _v1_0 _v2_0 };
           return rule_instance
         }
         , do {
@@ -556,11 +549,11 @@ step db fact q =
             step4 <- maybeToList (HashMap.lookup _v2_0 (_factsDerivative db));
             step5 <- maybeToList (HashMap.lookup _v4_0 step4);
             _v5_0 <- HashSet.toList step5;
-            let { rule_instance = RuleDeriveCatNullableRight _v2_0 _v1_0 _v0_0 _v3_0 _v4_0 _v5_0 };
+            let { rule_instance = UnnamedRule477 _v2_0 _v1_0 _v0_0 _v3_0 _v4_0 _v5_0 };
             return rule_instance
           }
           , do {
-            let { rule_instance = RuleRequestCatNullableRight _v2_0 _v1_0 _v0_0 _v3_0 _v4_0 };
+            let { rule_instance = UnnamedRule450 _v2_0 _v1_0 _v0_0 _v3_0 _v4_0 };
             return rule_instance
           } ]
         }
@@ -588,13 +581,10 @@ step db fact q =
             step1 <- maybeToList (HashMap.lookup _v2_0 (_factsDerivative db));
             step2 <- maybeToList (HashMap.lookup _v1_0 step1);
             _v3_0 <- HashSet.toList step2;
-            let { rule_instance = RuleParserStepChar _v2_0 _v0_0 _v1_0 _v3_0 };
+            let { rule_instance = UnnamedRule502 _v2_0 _v0_0 _v1_0 _v3_0 };
             return rule_instance
           }
-          , do {
-            let { rule_instance = RuleRequestParserDerivative _v2_0 _v0_0 _v1_0 };
-            return rule_instance
-          } ]
+          , do { let { rule_instance = UnnamedRule226 _v2_0 _v0_0 _v1_0 }; return rule_instance } ]
         } ]
       }));
       Token _t0 _t1 -> Q.union q (Q.fromList (do {
@@ -606,13 +596,10 @@ step db fact q =
           step1 <- maybeToList (HashMap.lookup _v1_0 (_factsDerivative db));
           step2 <- maybeToList (HashMap.lookup _v2_0 step1);
           _v3_0 <- HashSet.toList step2;
-          let { rule_instance = RuleParserStepChar _v1_0 _v0_0 _v2_0 _v3_0 };
+          let { rule_instance = UnnamedRule502 _v1_0 _v0_0 _v2_0 _v3_0 };
           return rule_instance
         }
-        , do {
-          let { rule_instance = RuleRequestParserDerivative _v1_0 _v0_0 _v2_0 };
-          return rule_instance
-        } ]
+        , do { let { rule_instance = UnnamedRule226 _v1_0 _v0_0 _v2_0 }; return rule_instance } ]
       }));
       _ -> q
     }
