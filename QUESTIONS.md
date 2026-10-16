@@ -6,3 +6,4 @@
 - How do we determine when a transformation needs its own Fixen phase?
 - If a grammar is represented as seeded graph facts, how does the complete parser operate on those facts?
 - Should Fixen process the whole indexed token stream internally, or should a Haskell driver feed one token at a time and request each derivative?
+- Thought to revisit: names of intermediate parser nodes could be the rest of the production itself, with the seen symbols chopped off.
