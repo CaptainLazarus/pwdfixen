@@ -14,7 +14,6 @@ main = do
             [ Alt s ss atom
             , Cat ss s s
             , Ch atom 'a'
-            , Eps EpsNode
             ]
 
         solvedDatabase =

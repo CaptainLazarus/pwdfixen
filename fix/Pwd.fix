@@ -14,7 +14,8 @@ data Node = Node String
     deriving (Show, Eq, Generic)
 instance Hashable Node
 
-data Tree = Leaf Char
+data Tree = Epsilon
+    | Leaf Char
     | Pair Tree Tree
     deriving (Show, Eq, Generic)
 instance Hashable Tree

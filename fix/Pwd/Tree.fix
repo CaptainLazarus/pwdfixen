@@ -5,6 +5,10 @@ rel NullParse: Node, Tree
 rel Parsed: Int, Tree
 
 rule:
+    Eps p
+    |- NullParse p Epsilon
+
+rule:
     DeriveAt i c p, Ch p c
     |- Derivative c p (Derived p c)
 
