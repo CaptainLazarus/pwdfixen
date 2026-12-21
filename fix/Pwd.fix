@@ -14,11 +14,17 @@ data Node = Node String
     deriving (Show, Eq, Generic)
 instance Hashable Node
 
-data Tree = Epsilon
-    | Leaf Char
-    | Pair Tree Tree
+data SppfNode = Symbol Node Int Int
+    | Intermediate Node Int Int
+    | Terminal Char Int Int
+    | Epsilon Int
     deriving (Show, Eq, Generic)
-instance Hashable Tree
+instance Hashable SppfNode
+
+data Packed = PackedUnary SppfNode
+    | PackedBinary Int SppfNode SppfNode
+    deriving (Show, Eq, Generic)
+instance Hashable Packed
 ```
 
 rel Ch: Node, Char

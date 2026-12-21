@@ -1,12 +1,34 @@
 module Pwd.Tree where
 
-rel EpsTree: Node, Tree
-rel NullParse: Node, Tree
-rel Parsed: Int, Tree
+rel Position: Int
+rel Start: Node
+rel NullParse: Node, Int, Int
+rel Family: SppfNode, Packed
+rel Parsed: Int, SppfNode
 
 rule:
-    Eps p
-    |- NullParse p Epsilon
+    Token i _
+    |- Position i
+
+rule:
+    Token i _
+    |- Position (i+1)
+
+rule:
+    End i
+    |- Position i
+
+rule:
+    ParserAt 0 p
+    |- Start p
+
+rule:
+    Eps p, Position i
+    |- NullParse p i i
+
+rule:
+    Eps p, Position i
+    |- Family (Intermediate p i i) (PackedUnary (Epsilon i))
 
 rule:
     DeriveAt i c p, Ch p c
@@ -14,31 +36,47 @@ rule:
 
 rule:
     DeriveAt i c p, Ch p c
-    |- EpsTree (Derived p c) (Leaf c)
+    |- NullParse (Derived p c) i (i+1)
 
 rule:
-    EpsTree p _
+    DeriveAt i c p, Ch p c
+    |- Family (Intermediate (Derived p c) i (i+1)) (PackedUnary (Terminal c i (i+1)))
+
+rule:
+    NullParse p _ _
     |- Nullable p
 
 rule:
-    EpsTree p t
-    |- NullParse p t
+    Alt p l _, NullParse l i j
+    |- NullParse p i j
 
 rule:
-    Alt p l _, NullParse l t
-    |- NullParse p t
+    Alt p l _, NullParse l i j
+    |- Family (Intermediate p i j) (PackedUnary (Intermediate l i j))
 
 rule:
-    Alt p _ r, NullParse r t
-    |- NullParse p t
+    Alt p _ r, NullParse r i j
+    |- NullParse p i j
 
 rule:
-    Cat p l r, NullParse l lt, NullParse r rt
-    |- NullParse p (Pair lt rt)
+    Alt p _ r, NullParse r i j
+    |- Family (Intermediate p i j) (PackedUnary (Intermediate r i j))
 
 rule:
-    DeriveAt i c p, Cat p l _, NullParse l t
-    |- EpsTree (NullOf l) t
+    Cat p l r, NullParse l i k, NullParse r k j
+    |- NullParse p i j
+
+rule:
+    Cat p l r, NullParse l i k, NullParse r k j
+    |- Family (Intermediate p i j) (PackedBinary k (Intermediate l i k) (Intermediate r k j))
+
+rule:
+    DeriveAt k c p, Cat p l _, NullParse l i k
+    |- NullParse (NullOf l) i k
+
+rule:
+    DeriveAt k c p, Cat p l _, NullParse l i k
+    |- Family (Intermediate (NullOf l) i k) (PackedUnary (Intermediate l i k))
 
 rule:
     DeriveAt i c p, Cat p l r, Derivative c r r', Nullable l
@@ -49,7 +87,12 @@ rule:
     |- Cat (Derived p c) (NullOf l) r'
 
 rule:
-    End i, ParserAt i p, NullParse p t
-    |- Parsed i t
+    End j, Start s, ParserAt j p, NullParse p 0 j
+    |- Parsed j (Symbol s 0 j)
+
+rule:
+    End j, Start s, ParserAt j p, NullParse p 0 j
+    |- Family (Symbol s 0 j) (PackedUnary (Intermediate p 0 j))
 
 query parsed: Parsed - -
+query families: Family - -
